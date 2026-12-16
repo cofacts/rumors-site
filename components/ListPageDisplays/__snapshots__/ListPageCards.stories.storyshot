@@ -577,7 +577,15 @@ exports[`Storyshots ListPageDisplays/ListPageCards Article Cards 1`] = `
                   }
                   className="makeStyles-attachment"
                 >
-                  A video (Preview not supported yet)
+                  <NoVideoPreview
+                    className="makeStyles-attachment"
+                  >
+                    <span
+                      className="makeStyles-attachment"
+                    >
+                      A video (Preview not supported yet)
+                    </span>
+                  </NoVideoPreview>
                 </Thumbnail>
               </div>
             </article>
@@ -676,14 +684,18 @@ exports[`Storyshots ListPageDisplays/ListPageCards Article Cards 1`] = `
                   }
                   className="makeStyles-attachment"
                 >
-                  <video
-                    autoPlay={true}
+                  <VideoThumbnail
                     className="makeStyles-thumbnail makeStyles-attachment"
-                    loop={true}
-                    muted={true}
-                    playsInline={true}
+                    key="https://drive.google.com/uc?id=1SQ9lc1-ghzw-SL6Dyb_UMN6hAPBAckvK&confirm=t"
                     src="https://drive.google.com/uc?id=1SQ9lc1-ghzw-SL6Dyb_UMN6hAPBAckvK&confirm=t"
-                  />
+                  >
+                    <img
+                      alt="A video"
+                      className="makeStyles-thumbnail makeStyles-attachment"
+                      onError={[Function]}
+                      src="https://drive.google.com/uc?id=1SQ9lc1-ghzw-SL6Dyb_UMN6hAPBAckvK&confirm=t"
+                    />
+                  </VideoThumbnail>
                 </Thumbnail>
               </div>
             </article>
@@ -782,14 +794,18 @@ exports[`Storyshots ListPageDisplays/ListPageCards Article Cards 1`] = `
                   }
                   className="makeStyles-attachment"
                 >
-                  <video
-                    autoPlay={true}
+                  <VideoThumbnail
                     className="makeStyles-thumbnail makeStyles-attachment"
-                    loop={true}
-                    muted={true}
-                    playsInline={true}
+                    key="https://drive.google.com/uc?id=1DczThMYTmGV3GvDCAU2EPnhsBwVcoFQi&confirm=t"
                     src="https://drive.google.com/uc?id=1DczThMYTmGV3GvDCAU2EPnhsBwVcoFQi&confirm=t"
-                  />
+                  >
+                    <img
+                      alt="A video"
+                      className="makeStyles-thumbnail makeStyles-attachment"
+                      onError={[Function]}
+                      src="https://drive.google.com/uc?id=1DczThMYTmGV3GvDCAU2EPnhsBwVcoFQi&confirm=t"
+                    />
+                  </VideoThumbnail>
                 </Thumbnail>
               </div>
             </article>
@@ -888,10 +904,21 @@ exports[`Storyshots ListPageDisplays/ListPageCards Article Cards 1`] = `
                   }
                   className="makeStyles-attachment"
                 >
-                  <audio
-                    controls={true}
-                    src="https://drive.google.com/uc?id=1D-K8hVcOw7UNbu80uJkAYMJd1HilAFOp&confirm=t"
-                  />
+                  <span
+                    className="makeStyles-audio makeStyles-attachment"
+                  >
+                    <svg
+                      aria-hidden={true}
+                      className="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall"
+                      focusable="false"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"
+                      />
+                    </svg>
+                    An audio
+                  </span>
                 </Thumbnail>
               </div>
             </article>
