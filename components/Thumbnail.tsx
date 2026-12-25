@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import gql from 'graphql-tag';
 import { t } from 'ttag';
 import { makeStyles } from '@material-ui/core/styles';
+import AudiotrackIcon from '@material-ui/icons/Audiotrack';
 import { ThumbnailArticleDataFragment } from 'typegen/graphql';
 import cx from 'clsx';
 
@@ -11,7 +13,52 @@ const useStyles = makeStyles(() => ({
     maxWidth: '100%',
     maxHeight: '8em', // So that image don't take too much space (more than replies)
   },
+  audio: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '0.25em',
+  },
 }));
+
+function NoVideoPreview({ className }: { className?: string }) {
+  return (
+    <span className={className}>
+      {t`A video` + ` (${t`Preview not supported yet`})`}
+    </span>
+  );
+}
+
+type VideoThumbnailProps = {
+  src: string;
+  className: string;
+};
+
+/**
+ * The THUMBNAIL of a video is a JPEG still. Until the API serves it, the URL points to the
+ * video file itself, which an <img> cannot show; in that case fall back to the text.
+ */
+function VideoThumbnail({ src, className }: VideoThumbnailProps) {
+  const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // An <img> rendered on the server can fail before React attaches onError.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+  }, []);
+
+  if (failed) return <NoVideoPreview className={className} />;
+
+  return (
+    <img
+      ref={imgRef}
+      className={className}
+      src={src}
+      alt={t`A video`}
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 type Props = {
   article: ThumbnailArticleDataFragment;
@@ -20,7 +67,7 @@ type Props = {
 
 function Thumbnail({
   article,
-  className /* for replaced elements like image and video */,
+  className /* for the thumbnail, or the text and icon that stand in for it */,
 }: Props) {
   const classes = useStyles();
   const thumbnailCls = cx(classes.thumbnail, className);
@@ -38,22 +85,21 @@ function Thumbnail({
     }
     case 'VIDEO':
       return !article.thumbnailUrl ? (
-        <>{t`A video` + ` (${t`Preview not supported yet`})`}</>
+        <NoVideoPreview className={className} />
       ) : (
-        <video
-          className={thumbnailCls}
+        <VideoThumbnail
+          key={article.thumbnailUrl}
           src={article.thumbnailUrl}
-          autoPlay
-          playsInline
-          loop
-          muted
+          className={thumbnailCls}
         />
       );
+    // Lists do not play audio; the original is on the article page.
     case 'AUDIO':
-      return !article.thumbnailUrl ? (
-        <>{t`An audio` + ` (${t`Preview not supported yet`})`}</>
-      ) : (
-        <audio src={article.thumbnailUrl} controls />
+      return (
+        <span className={cx(classes.audio, className)}>
+          <AudiotrackIcon fontSize="small" aria-hidden />
+          {t`An audio`}
+        </span>
       );
   }
 
