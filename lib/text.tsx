@@ -121,14 +121,24 @@ export function linkify(
   {
     maxLength = 80,
     props = {},
-  }: { maxLength?: number; props?: React.ComponentPropsWithoutRef<'a'> } = {}
+    defaultProtocol,
+  }: {
+    maxLength?: number;
+    props?: React.ComponentPropsWithoutRef<'a'>;
+    /** Resolve bare domains without changing the displayed text. */
+    defaultProtocol?: 'http' | 'https';
+  } = {}
 ) {
   return traverseForStrings(elem, str => {
     if (!str) return str;
 
     const tokenized = tokenize(str).map((token, i) =>
       token.isLink ? (
-        <a key={`link${i}`} href={token.v} {...props}>
+        <a
+          key={`link${i}`}
+          href={defaultProtocol ? token.toHref(defaultProtocol) : token.v}
+          {...props}
+        >
           {shortenUrl(token.v, maxLength)}
         </a>
       ) : (
