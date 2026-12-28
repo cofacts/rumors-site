@@ -1,5 +1,5 @@
-import { useCallback, useContext } from 'react';
-import { useMutation } from '@apollo/react-hooks';
+import { useCallback, useContext, useMemo } from 'react';
+import { useMutation, useQuery } from '@apollo/react-hooks';
 import gql from 'graphql-tag';
 import { t } from 'ttag';
 
@@ -13,13 +13,33 @@ import { Card, CardContent } from 'components/Card';
 import getDedupedArticleReplies from 'lib/getDedupedArticleReplies';
 import RelatedReplies from 'components/RelatedReplies';
 import ReplyFormContext, { withReplyFormContext } from './ReplyForm/context';
-import { withReplySearchContext } from './ReplySearch/context';
+import ReplySearchContext, {
+  withReplySearchContext,
+} from './ReplySearch/context';
 
 const RelatedArticleData = gql`
   fragment RelatedArticleData on Article {
     # No kNN (embedding) here: this fragment is in LOAD_ARTICLE, which every
     # visitor's article page runs, while only logged-in users see this section.
     relatedArticles(filter: { replyCount: { GT: 0 } }) {
+      edges {
+        node {
+          id
+          articleReplies {
+            ...RelatedArticleReplyData
+          }
+        }
+      }
+    }
+  }
+  ${RelatedReplies.fragments.RelatedArticleReplyData}
+`;
+
+// The article page already has the IDs. Fetch each companion's replies
+// once when the editor opens, without expanding the public page query.
+const COOCCURRING_REPLIES = gql`
+  query CooccurringReplies($ids: [ID!]!, $first: Int!) {
+    ListArticles(filter: { ids: $ids }, first: $first) {
       edges {
         node {
           id
@@ -72,6 +92,7 @@ const NewReplySection = withContext(
   }) => {
     const { fields, handlers } = useContext(ReplyFormContext);
     const currentUser = useCurrentUser();
+    const { currentUserOnly } = useContext(ReplySearchContext);
     // NewReplySection is not server-rendered, thus we can use useMediaQuery
     const isDesktop = useMediaQuery(theme => theme.breakpoints.up('sm'));
 
@@ -126,18 +147,38 @@ const NewReplySection = withContext(
       [createReply, fields, article.id, creatingReply]
     );
 
+    const companionIds = useMemo(() => {
+      const ids = new Set();
+      article.cooccurrences?.forEach(({ articles }) => {
+        articles.forEach(({ id }) => ids.add(id));
+      });
+      ids.delete(article.id);
+      return Array.from(ids);
+    }, [article.id, article.cooccurrences]);
+
+    const { data: companions, loading } = useQuery(COOCCURRING_REPLIES, {
+      variables: { ids: companionIds, first: companionIds.length },
+      skip: !currentUser || !companionIds.length,
+    });
+
+    if (!currentUser) {
+      return <p>{t`Please login first.`}</p>;
+    }
+
+    // Apollo may keep the previous article's data during navigation.
+    const companionEdges =
+      !loading && companionIds.length ? companions?.ListArticles?.edges : [];
     const relatedArticleReplies = getDedupedArticleReplies(
-      relatedArticles,
-      existingReplyIds
+      {
+        edges: [...(companionEdges || []), ...(relatedArticles?.edges || [])],
+      },
+      existingReplyIds,
+      { userId: currentUserOnly ? currentUser.id : undefined }
     );
 
     const handleConnect = reply => {
       connectReply({ variables: { articleId: article.id, replyId: reply.id } });
     };
-
-    if (!currentUser) {
-      return <p>{t`Please login first.`}</p>;
-    }
 
     const sharedProps = {
       relatedArticleReplies,
