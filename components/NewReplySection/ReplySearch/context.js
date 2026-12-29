@@ -14,9 +14,13 @@ export const withReplySearchContext = Component => props => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState(FILTERS.ALL_MESSAGES);
 
+  const currentUserOnly = [FILTERS.MY_MESSAGES, FILTERS.MY_REPLIES].includes(
+    filter
+  );
+
   return (
     <ReplySearchContext.Provider
-      value={{ search, setSearch, filter, setFilter }}
+      value={{ search, setSearch, filter, setFilter, currentUserOnly }}
     >
       <Component {...props} />
     </ReplySearchContext.Provider>
