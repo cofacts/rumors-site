@@ -770,6 +770,14 @@ msgstr "目標網站有 HTTPS 錯誤"
 msgid "Unknown error"
 msgstr "未知錯誤"
 
+#: components/Hyperlinks.js:190
+msgid "Archived pages"
+msgstr "網頁存檔"
+
+#: components/Hyperlinks.js:197
+msgid "Archived screenshots"
+msgstr "網頁截圖存檔"
+
 #: pages/article/[id].js:558
 #, javascript-format
 msgid "There is ${ replyCount } fact-checking reply to the message"
