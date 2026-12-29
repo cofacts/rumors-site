@@ -9,6 +9,7 @@ import { makeStyles } from '@material-ui/core/styles';
 import { t } from 'ttag';
 import { useQuery } from '@apollo/react-hooks';
 import gql from 'graphql-tag';
+import { linkify, nl2br } from 'lib/text';
 
 const useStyles = makeStyles(theme => ({
   dialog: {
@@ -30,7 +31,7 @@ const useStyles = makeStyles(theme => ({
   descriptionSection: {
     flex: '1 1 60%',
     textAlign: 'left',
-    whiteSpace: 'pre-line', // 這會讓 \n 轉換為換行
+    overflowWrap: 'anywhere',
   },
   iconSection: {
     flex: '0 0 40%',
@@ -61,6 +62,42 @@ const GET_BADGE_QUERY = gql`
   }
 `;
 
+function renderText(text) {
+  return linkify(nl2br(text), { defaultProtocol: 'https' });
+}
+
+// Keep the two legacy formats (<br> and simple labelled links) without
+// rendering arbitrary HTML or forwarding attributes from the description.
+export function BadgeDescription({ description }) {
+  if (!description) return null;
+
+  const text = description.replace(/<br\s*\/?>/gi, '\n');
+  const anchor = /<a(\s[^>]*)>([^<]*)<\/a>/gi;
+  const parts = [];
+  let start = 0;
+  let match;
+  while ((match = anchor.exec(text))) {
+    const [, attributes, rawLabel] = match;
+    const label = nl2br(rawLabel);
+    parts.push(renderText(text.slice(start, match.index)));
+    const href = attributes.match(
+      /\shref\s*=\s*(["'])(https?:\/\/[^"'<>\s]+)\1/i
+    );
+    parts.push(
+      href ? (
+        <a key={match.index} href={href[2].replace(/&amp;/g, '&')}>
+          {label}
+        </a>
+      ) : (
+        label
+      )
+    );
+    start = anchor.lastIndex;
+  }
+  parts.push(renderText(text.slice(start)));
+  return parts;
+}
+
 function ShowAwardedBadgeDialog({ user, onClose }) {
   const classes = useStyles();
   const { loading, error, data } = useQuery(GET_BADGE_QUERY, {
@@ -81,11 +118,9 @@ function ShowAwardedBadgeDialog({ user, onClose }) {
         ) : (
           <>
             <div className={classes.descriptionSection}>
-              <Typography
-                className={classes.description}
-                component="div"
-                dangerouslySetInnerHTML={{ __html: badge?.description || '' }}
-              ></Typography>
+              <Typography className={classes.description} component="div">
+                <BadgeDescription description={badge?.description} />
+              </Typography>
             </div>
             <div className={classes.iconSection}>
               {badge?.icon && (
