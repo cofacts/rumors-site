@@ -77,7 +77,8 @@ export function BadgeDescription({ description }) {
   let start = 0;
   let match;
   while ((match = anchor.exec(text))) {
-    const [, attributes, label] = match;
+    const [, attributes, rawLabel] = match;
+    const label = nl2br(rawLabel);
     parts.push(renderText(text.slice(start, match.index)));
     const href = attributes.match(
       /\shref\s*=\s*(["'])(https?:\/\/[^"'<>\s]+)\1/i

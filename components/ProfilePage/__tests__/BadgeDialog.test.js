@@ -28,6 +28,18 @@ describe('BadgeDescription', () => {
     );
   });
 
+  it('preserves breaks in legacy labels without nesting links', () => {
+    expect(
+      render('<a href="https://example.org">課程<br>https://cofacts.tw</a>')
+    ).toBe('<a href="https://example.org">課程<br/>https://cofacts.tw</a>');
+  });
+
+  it('preserves label newlines when a non-web link becomes plain text', () => {
+    expect(
+      render('<a href="data:text/plain,example">第一行\r\n第二行</a>')
+    ).toBe('第一行<br/>第二行');
+  });
+
   it('keeps text between adjacent links and preserves explicit HTTP URLs', () => {
     expect(
       render(
