@@ -27,6 +27,14 @@ const useStyles = makeStyles(theme => ({
       maxWidth: 'inherit',
       fontSize: 14,
     },
+    '& .archives': {
+      display: 'flex',
+      flexWrap: 'wrap',
+      '& a': {
+        marginTop: theme.spacing(1),
+        marginRight: theme.spacing(2),
+      },
+    },
   },
   multilink: {
     [theme.breakpoints.down('sm')]: {
@@ -94,6 +102,7 @@ const HyperlinkData = gql`
   fragment HyperlinkData on Hyperlink {
     title
     url
+    normalizedUrl
     summary
     topImageUrl
     error
@@ -150,6 +159,7 @@ function getErrorText(error) {
  */
 function Hyperlink({ hyperlink, rel = '' }) {
   const { title, topImageUrl, error, url } = hyperlink;
+  const archiveUrl = hyperlink.normalizedUrl || url;
   const summary = (hyperlink.summary || '').slice(0, 200);
 
   const classes = useStyles({ topImageUrl });
@@ -170,6 +180,24 @@ function Hyperlink({ hyperlink, rel = '' }) {
           {url}
         </a>
       </span>
+      {/^https?:\/\//i.test(archiveUrl) && (
+        <div className="archives">
+          <a
+            href={`https://web.archive.org/web/*/${archiveUrl}`}
+            target="_blank"
+            rel={`noopener noreferrer ${rel}`}
+          >
+            {t`Archived pages`}
+          </a>
+          <a
+            href={`https://web.archive.org/web/*/http://web.archive.org/screenshot/${archiveUrl}`}
+            target="_blank"
+            rel={`noopener noreferrer ${rel}`}
+          >
+            {t`Archived screenshots`}
+          </a>
+        </div>
+      )}
     </article>
   );
 }

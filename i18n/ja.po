@@ -791,6 +791,14 @@ msgstr "特定したサイトは HTTPS エラーがあります"
 msgid "Unknown error"
 msgstr "特定できないエラーがあります"
 
+#: components/Hyperlinks.js:190
+msgid "Archived pages"
+msgstr "保存されたページ"
+
+#: components/Hyperlinks.js:197
+msgid "Archived screenshots"
+msgstr "保存されたスクリーンショット"
+
 #: pages/article/[id].js:399
 #, javascript-format
 msgid "There is ${ replyCount } fact-checking reply to the message"
